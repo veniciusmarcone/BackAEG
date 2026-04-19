@@ -12,7 +12,18 @@ const { setupRealtimeListener } = require('./webhook-leads');
 const app = express();
 const prisma = new PrismaClient();
 
-app.use(cors());
+const corsOptions = {
+  origin: [
+    'https://front-aeg.vercel.app',
+    // Adicione outros domínios permitidos aqui se necessário
+  ],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions)); // Responde ao preflight em todas as rotas
 app.use(express.json());
 
 // Inicia o listener em tempo real para leads
