@@ -1,0 +1,12 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Test API POST",
+			"type": "shell",
+			"command": "cd \"c:\\Users\\veni\\Desktop\\AEG TESTE2\\aegisapi\" && node test_fetch.js",
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

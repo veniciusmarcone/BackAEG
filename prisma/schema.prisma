@@ -1,0 +1,98 @@
+// ============================================================
+//  AEG Proteção Veicular – Schema Prisma
+//  Atualizado com: Vendedores, Atribuições e Relatórios
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ── Lead ────────────────────────────────────────────────────
+model Lead {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome                  String    @db.Text
+  telefone              String    @db.Text
+  cidade                String    @db.Text
+  estado                String    @db.Text
+  veiculo               String?   @db.Text
+  origem                String?   @db.Text
+  status                String    @default("novo") @db.Text
+  // Status possíveis: novo | atribuido | em_contato | follow_up | convertido | perdido
+
+  data_primeiro_contato DateTime? @db.Timestamp
+  data_ultimo_contato   DateTime? @db.Timestamp
+  observacoes           String?   @db.Text
+  score_qualificacao    Int       @default(0)
+  classificacao         String    @default("frio") @db.Text
+  // Classificação: frio | morno | quente
+
+  motivo_perda          String?   @db.Text
+  utm_source            String?   @db.Text   // rastreamento de campanhas
+  utm_medium            String?   @db.Text
+  utm_campaign          String?   @db.Text
+  utm_content           String?   @db.Text
+  ga_client_id          String?   @db.Text   // Google Analytics client_id
+
+  created_at            DateTime  @default(now()) @db.Timestamptz
+  updated_at            DateTime  @updatedAt @db.Timestamptz
+
+  // Relacionamentos
+  atribuicoes           Atribuicao[]
+  historico             LeadHistorico[]
+
+  @@map("leads")
+}
+
+// ── Vendedor (membro da equipe comercial) ───────────────────
+model Vendedor {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome               String   @db.Text
+  email              String   @unique @db.Text
+  telefone           String?  @db.Text
+  cidades_atendidas  String[] @db.Text   // ex: ["Caruaru", "Recife"]
+  estados_atendidos  String[] @db.Text   // ex: ["PE", "CE"]
+  ativo              Boolean  @default(true)
+  max_leads_dia      Int      @default(20) // limite diário de leads
+  created_at         DateTime @default(now()) @db.Timestamptz
+  updated_at         DateTime @updatedAt @db.Timestamptz
+
+  // Relacionamentos
+  atribuicoes        Atribuicao[]
+
+  @@map("vendedores")
+}
+
+// ── Atribuição (relaciona Lead ↔ Vendedor) ──────────────────
+model Atribuicao {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lead_id         String    @db.Uuid
+  vendedor_id     String    @db.Uuid
+  metodo          String    @db.Text   // "cidade" | "estado" | "roundrobin" | "manual"
+  ativo           Boolean   @default(true)  // permite reatribuição futura
+  data_atribuicao DateTime  @default(now()) @db.Timestamptz
+
+  lead            Lead      @relation(fields: [lead_id], references: [id], onDelete: Cascade)
+  vendedor        Vendedor  @relation(fields: [vendedor_id], references: [id])
+
+  @@map("atribuicoes")
+}
+
+// ── Histórico de status do lead ──────────────────────────────
+model LeadHistorico {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lead_id     String   @db.Uuid
+  status_de   String   @db.Text
+  status_para String   @db.Text
+  notas       String?  @db.Text
+  created_at  DateTime @default(now()) @db.Timestamptz
+
+  lead        Lead     @relation(fields: [lead_id], references: [id], onDelete: Cascade)
+
+  @@map("lead_historico")
+}
