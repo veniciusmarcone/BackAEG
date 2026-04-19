@@ -15,6 +15,7 @@ const prisma = new PrismaClient();
 const corsOptions = {
   origin: [
     'https://front-aeg.vercel.app',
+    'http://localhost:3000',
     // Adicione outros domínios permitidos aqui se necessário
   ],
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
