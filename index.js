@@ -23,7 +23,7 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
-app.options('*', cors(corsOptions)); // Responde ao preflight em todas as rotas
+app.options(/(.*)/, cors(corsOptions)); // Responde ao preflight em todas as rotas
 app.use(express.json());
 
 // Inicia o listener em tempo real para leads
