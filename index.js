@@ -16,6 +16,8 @@ const corsOptions = {
   origin: [
     'https://front-aeg.vercel.app',
     'http://localhost:3000',
+    'http://179.116.64.79:3000',
+    'http://162.120.186.81:3000'
     // Adicione outros domínios permitidos aqui se necessário
   ],
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
